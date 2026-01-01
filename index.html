@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>小猪存钱本 · 极简版</title>
+  <style>
+    :root{
+      --bg:#fbf7ff;
+      --card:#ffffff;
+      --ink:#241b2f;
+      --sub:#6d5b7a;
+      --muted:#a495ae;
+      --line:#efe6f6;
+      --shadow: 0 10px 26px rgba(36,27,47,.08);
+      --shadow2: 0 6px 14px rgba(36,27,47,.06);
+      --radius: 18px;
+      --radius2: 14px;
+      --pad: 16px;
+      --accent:#7b5cff;
+      --accent2:#ff7bb1;
+      --ok:#2cb67d;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-rounded, system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, #fff7fb 0%, transparent 55%),
+                  radial-gradient(1200px 800px at 90% 30%, #f2f6ff 0%, transparent 60%),
+                  var(--bg);
+      color:var(--ink);
+    }
+    .app{
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100%;
+      padding: 14px 14px 88px;
+    }
+    header{
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      padding: 10px 8px 12px;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(to bottom, rgba(251,247,255,.95), rgba(251,247,255,.70));
+      border-bottom: 1px solid rgba(239,230,246,.7);
+      border-radius: 0 0 18px 18px;
+    }
+    .toprow{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      justify-content: space-between;
+    }
+    .titleWrap{display:flex; align-items:center; gap:10px;}
+    .logo{
+      width:42px;height:42px;border-radius: 14px;
+      background: linear-gradient(135deg, rgba(123,92,255,.18), rgba(255,123,177,.18));
+      display:grid; place-items:center;
+      border: 1px solid rgba(123,92,255,.18);
+      box-shadow: var(--shadow2);
+      user-select:none;
+      font-size: 22px;
+    }
+    h1{
+      font-size: 18px;
+      margin:0;
+      line-height:1.2;
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      margin:2px 0 0;
+      color: var(--sub);
+      font-size: 12px;
+    }
+    .iconBtn{
+      appearance:none; border: 1px solid rgba(36,27,47,.10);
+      background: rgba(255,255,255,.75);
+      box-shadow: var(--shadow2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--ink);
+      display:flex; align-items:center; gap:8px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .iconBtn:active{transform: translateY(1px)}
+    .pill{
+      font-size:12px; color:var(--sub);
+      background: rgba(123,92,255,.10);
+      border: 1px solid rgba(123,92,255,.16);
+      padding: 6px 10px;
+      border-radius: 999px;
+      display:inline-flex; align-items:center; gap:6px;
+      user-select:none;
+    }
+    .content{padding: 14px 6px 0}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .card{
+      background: var(--card);
+      border: 1px solid rgba(36,27,47,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      position: relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(500px 120px at 10% 0%, rgba(255,123,177,.14), transparent 55%),
+                  radial-gradient(520px 160px at 90% 20%, rgba(123,92,255,.16), transparent 60%);
+      pointer-events:none;
+    }
+    .card > *{position:relative}
+    .planHead{
+      display:flex; align-items:flex-start; justify-content: space-between; gap:10px;
+    }
+    .planLeft{display:flex; gap:12px; align-items:flex-start}
+    .planIcon{
+      width:44px;height:44px;border-radius: 16px;
+      background: rgba(123,92,255,.10);
+      border: 1px solid rgba(123,92,255,.16);
+      display:grid;place-items:center;
+      font-size:22px;
+      user-select:none;
+    }
+    .planName{font-size: 15px; margin: 2px 0 0; font-weight: 650;}
+    .planDate{font-size: 12px; color: var(--muted); margin-top: 4px;}
+    .moreBtn{
+      appearance:none;border:none;background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      cursor:pointer;
+    }
+    .moreBtn:active{background: rgba(36,27,47,.06)}
+    .metrics{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+      margin-top: 12px;
+    }
+    .metric{
+      background: rgba(36,27,47,.03);
+      border: 1px solid rgba(36,27,47,.06);
+      border-radius: var(--radius2);
+      padding: 10px 10px 9px;
+    }
+    .metric .k{font-size: 11px; color: var(--muted);}
+    .metric .v{margin-top: 6px; font-size: 14px; font-weight: 700;}
+    .barWrap{margin-top: 12px;}
+    .barRow{display:flex; align-items:center; justify-content: space-between; gap: 10px;}
+    .barLabel{font-size: 12px; color: var(--sub)}
+    .barPct{font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums;}
+    .bar{
+      margin-top: 8px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(36,27,47,.06);
+      border: 1px solid rgba(36,27,47,.06);
+      overflow:hidden;
+      position:relative;
+    }
+    .bar > i{
+      display:block;
+      height:100%;
+      width: 30%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(123,92,255,.90), rgba(255,123,177,.85));
+      position:relative;
+    }
+    .bar > i::after{
+      content:"";
+      position:absolute;
+      top:-10px;
+      left:-40px;
+      width: 80px;
+      height: 32px;
+      transform: rotate(12deg);
+      background: rgba(255,255,255,.22);
+      filter: blur(0.2px);
+      animation: shine 2.8s linear infinite;
+    }
+    @keyframes shine{
+      0%{left:-80px}
+      100%{left: calc(100% + 80px)}
+    }
+    .tapHint{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      display:flex; align-items:center; gap:8px;
+    }
+    .fab{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      width: min(420px, calc(100% - 28px));
+      display:flex; gap:10px;
+      z-index: 5;
+      padding: 0 4px;
+      pointer-events:none;
+    }
+    .fab > button{
+      pointer-events:auto;
+      flex:1;
+      appearance:none;
+      border:none;
+      border-radius: 16px;
+      padding: 14px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      user-select:none;
+    }
+    .fab .primary{
+      background: linear-gradient(135deg, rgba(123,92,255,.95), rgba(255,123,177,.85));
+      color: white;
+    }
+    .fab .ghost{
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(36,27,47,.10);
+      color: var(--ink);
+    }
+    .empty{
+      margin-top: 18px;
+      background: rgba(255,255,255,.72);
+      border: 1px dashed rgba(36,27,47,.14);
+      border-radius: var(--radius);
+      padding: 16px;
+      color: var(--sub);
+      box-shadow: var(--shadow2);
+    }
+    .empty h2{margin:0 0 6px; font-size: 14px;}
+    .empty p{margin:0; font-size: 12px; line-height:1.6; color: var(--muted);}
+    /* Detail view */
+    .backRow{
+      display:flex; align-items:center; justify-content: space-between;
+      gap:10px;
+    }
+    .backBtn{
+      appearance:none; border:none;
+      background: rgba(255,255,255,.75);
+      border: 1px solid rgba(36,27,47,.10);
+      box-shadow: var(--shadow2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor:pointer;
+      display:flex; align-items:center; gap:8px;
+      color: var(--ink);
+      user-select:none;
+    }
+    .backBtn:active{transform: translateY(1px)}
+    .detailTitle{
+      display:flex; align-items:center; gap:10px;
+    }
+    .detailTitle h1{font-size:16px}
+    .list{
+      margin-top: 12px;
+      display:flex;
+      flex-direction: column;
+      gap:10px;
+    }
+    .row{
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(36,27,47,.08);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow2);
+      display:flex; align-items: center; justify-content: space-between; gap:12px;
+    }
+    .rowLeft{display:flex; flex-direction: column; gap:4px; min-width: 0;}
+    .money{
+      font-size: 16px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .meta{display:flex; align-items:center; gap:8px; flex-wrap: wrap;}
+    .dateTag{
+      font-size: 12px;
+      color: var(--sub);
+      background: rgba(123,92,255,.10);
+      border: 1px solid rgba(123,92,255,.16);
+      padding: 4px 8px;
+      border-radius: 999px;
+      user-select:none;
+    }
+    .note{
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 280px;
+    }
+    .actions{
+      display:flex; gap:8px; flex: 0 0 auto;
+    }
+    .miniBtn{
+      appearance:none;
+      border:none;
+      background: rgba(36,27,47,.05);
+      border: 1px solid rgba(36,27,47,.08);
+      border-radius: 12px;
+      padding: 8px 10px;
+      cursor:pointer;
+      user-select:none;
+      color: var(--ink);
+    }
+    .miniBtn:active{transform: translateY(1px)}
+    /* Dialog */
+    dialog{
+      border:none;
+      border-radius: 18px;
+      padding: 0;
+      width: min(420px, calc(100% - 28px));
+      box-shadow: 0 30px 80px rgba(0,0,0,.20);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+    dialog::backdrop{
+      background: rgba(36,27,47,.40);
+      backdrop-filter: blur(2px);
+    }
+    .dlgHead{
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid rgba(36,27,47,.08);
+      display:flex; align-items:center; justify-content: space-between;
+      background: linear-gradient(135deg, rgba(123,92,255,.10), rgba(255,123,177,.10));
+    }
+    .dlgHead h3{margin:0; font-size: 15px;}
+    .closeBtn{
+      appearance:none; border:none; background: rgba(255,255,255,.80);
+      border: 1px solid rgba(36,27,47,.10);
+      border-radius: 12px;
+      padding: 8px 10px;
+      cursor:pointer;
+    }
+    .dlgBody{padding: 14px}
+    .field{display:flex; flex-direction:column; gap:6px; margin-bottom: 12px;}
+    label{font-size: 12px; color: var(--sub)}
+    input, textarea, select{
+      width:100%;
+      font: inherit;
+      border-radius: 14px;
+      border: 1px solid rgba(36,27,47,.12);
+      padding: 12px 12px;
+      background: rgba(255,255,255,.85);
+      outline: none;
+    }
+    textarea{min-height: 82px; resize: vertical;}
+    .hint{font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 4px;}
+    .dlgFoot{
+      padding: 12px 14px 14px;
+      display:flex; gap:10px;
+      border-top: 1px solid rgba(36,27,47,.08);
+    }
+    .dlgFoot button{
+      flex:1;
+      appearance:none;border:none;
+      border-radius: 14px;
+      padding: 12px 12px;
+      font-weight: 800;
+      cursor:pointer;
+      user-select:none;
+      box-shadow: var(--shadow2);
+    }
+    .saveBtn{background: linear-gradient(135deg, rgba(123,92,255,.95), rgba(255,123,177,.85)); color:white;}
+    .cancelBtn{background: rgba(255,255,255,.85); border: 1px solid rgba(36,27,47,.10); color: var(--ink);}
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 88px;
+      background: rgba(36,27,47,.88);
+      color: white;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 10;
+      max-width: min(420px, calc(100% - 28px));
+    }
+    .toast.show{opacity:1; transform: translateX(-50%) translateY(-4px);}
+    .smalllink{
+      font-size: 12px;
+      color: var(--sub);
+      text-decoration: underline;
+      cursor:pointer;
+      user-select:none;
+    }
+  
+    /* 🍓 floating berries (full screen, a bit faster, smaller) */
+    .float-layer{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2; /* under sticky header (z=3), above background */
+      overflow: hidden;
+    }
+    .berry{
+      position: absolute;
+      bottom: -18px;
+      font-size: 13px; /* a bit bigger */
+      opacity: 0;
+      filter: drop-shadow(0 8px 18px rgba(36,27,47,.10));
+      will-change: transform, opacity;
+      animation: berryFloat var(--dur, 5.4s) linear forwards;
+    }
+    @keyframes berryFloat{
+      0%   { transform: translate3d(var(--x, 0px), 0px, 0) rotate(var(--r0, 0deg)) scale(var(--s, 1)); opacity: 0; }
+      8%   { opacity: var(--o, .55); }
+      88%  { opacity: var(--o, .55); }
+      100% { transform: translate3d(var(--x, 0px), calc(-1 * (var(--vh, 100vh) + 40px)), 0) rotate(var(--r1, 40deg)) scale(var(--s, 1)); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce){
+      .float-layer{ display:none; }
+    }
+</style>
+</head>
+<body>
+  <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+<div class="app">
+    <header id="hdrHome">
+      <div class="toprow">
+        <div class="titleWrap">
+          <div class="logo">🐷</div>
+          <div>
+            <h1>小猪存钱本</h1>
+            <div class="subtitle">只做存款计划 · 只记一笔笔存钱</div>
+          </div>
+        </div>
+        <button class="iconBtn" id="btnSettings" title="小工具">
+          ✨ <span style="font-weight:700">小工具</span>
+        </button>
+      </div>
+    </header>
+
+    <header id="hdrDetail" style="display:none;">
+      <div class="toprow backRow">
+        <button class="backBtn" id="btnBack">← 返回</button>
+        <div class="detailTitle">
+          <div class="logo" id="detailLogo">🐷</div>
+          <div>
+            <h1 id="detailName">计划</h1>
+            <div class="subtitle" id="detailSub">明细</div>
+          </div>
+        </div>
+        <button class="iconBtn" id="btnDetailMore" title="计划设置">⋯</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section id="homeView">
+        <div class="grid" id="planList"></div>
+        <div class="empty" id="emptyHome" style="display:none;">
+          <h2>先建一个存款计划</h2>
+          <p>比如「2026旅行基金」「存到6w」都行。目标金额可以留空，留空就只显示累计已存。</p>
+        </div>
+      </section>
+
+      <section id="detailView" style="display:none;">
+        <div class="card" id="detailCard"></div>
+
+        <div class="list" id="recordList"></div>
+        <div class="empty" id="emptyRecords" style="display:none;">
+          <h2>还没有明细</h2>
+          <p>点下面「记一笔」开始存钱。金额必填，日期默认今天，备注可写可不写。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="fab" id="fabHome">
+    <button class="ghost" id="btnDemo">导入示例</button>
+    <button class="primary" id="btnAddPlan">＋ 新建计划</button>
+  </div>
+
+  <div class="fab" id="fabDetail" style="display:none;">
+    <button class="ghost" id="btnExport">导出备份</button>
+    <button class="primary" id="btnAddRecord">＋ 记一笔</button>
+  </div>
+
+  <!-- Plan Dialog -->
+  <dialog id="dlgPlan">
+    <div class="dlgHead">
+      <h3 id="dlgPlanTitle">新建计划</h3>
+      <button class="closeBtn" id="dlgPlanClose">✕</button>
+    </div>
+    <div class="dlgBody">
+      <div class="field">
+        <label>计划名称 *</label>
+        <input id="planName" placeholder="比如：2025存钱计划" maxlength="30" />
+      </div>
+
+      <div class="field">
+        <label>目标金额（可留空）</label>
+        <input id="planTarget" inputmode="decimal" placeholder="比如：60000（留空就不显示百分比）" />
+        <div class="hint">留空：只显示累计已存。填写：显示进度条与剩余金额。</div>
+      </div>
+
+      <div class="field">
+        <label>起止日期（可留空）</label>
+        <div style="display:flex; gap:10px;">
+          <input id="planStart" type="date" />
+          <input id="planEnd" type="date" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>小图标</label>
+        <select id="planIcon">
+          <option value="🐷">🐷 小猪罐</option>
+          <option value="⭐️">⭐️ 小星星</option>
+          <option value="☁️">☁️ 云朵</option>
+          <option value="🧋">🧋 奶茶</option>
+          <option value="🐾">🐾 猫爪</option>
+          <option value="🌙">🌙 月亮</option>
+          <option value="🍓">🍓 草莓</option>
+        </select>
+      </div>
+
+      <div class="field" id="planDangerZone" style="display:none; margin-top: 10px;">
+        <span class="smalllink" id="btnDeletePlan">删除这个计划（同时删除明细）</span>
+      </div>
+    </div>
+    <div class="dlgFoot">
+      <button class="cancelBtn" id="planCancel">取消</button>
+      <button class="saveBtn" id="planSave">保存</button>
+    </div>
+  </dialog>
+
+  <!-- Record Dialog -->
+  <dialog id="dlgRecord">
+    <div class="dlgHead">
+      <h3 id="dlgRecordTitle">记一笔</h3>
+      <button class="closeBtn" id="dlgRecordClose">✕</button>
+    </div>
+    <div class="dlgBody">
+      <div class="field">
+        <label>金额 *</label>
+        <input id="recAmount" inputmode="decimal" placeholder="比如：500" />
+      </div>
+
+      <div class="field">
+        <label>日期</label>
+        <input id="recDate" type="date" />
+      </div>
+
+      <div class="field">
+        <label>备注（可空）</label>
+        <textarea id="recNote" placeholder="比如：发工资存一笔 / 奖励自己也要存"></textarea>
+      </div>
+
+      <div class="field" id="recDangerZone" style="display:none;">
+        <span class="smalllink" id="btnDeleteRecord">删除这条记录</span>
+      </div>
+    </div>
+    <div class="dlgFoot">
+      <button class="cancelBtn" id="recCancel">取消</button>
+      <button class="saveBtn" id="recSave">保存</button>
+    </div>
+  </dialog>
+
+  <!-- Settings Dialog -->
+  <dialog id="dlgTools">
+    <div class="dlgHead">
+      <h3>小工具</h3>
+      <button class="closeBtn" id="dlgToolsClose">✕</button>
+    </div>
+    <div class="dlgBody">
+      <div class="field">
+        <label>本地数据</label>
+        <div style="display:flex; gap:10px; flex-wrap: wrap;">
+          <button class="miniBtn" id="btnClear">清空全部数据</button>
+          <button class="miniBtn" id="btnImport">导入备份</button>
+          <button class="miniBtn" id="btnCopy">复制备份到剪贴板</button>
+        </div>
+        <div class="hint">所有数据只保存在你手机/电脑浏览器里（localStorage）。导出备份能防丢。</div>
+      </div>
+
+      <div class="field">
+        <label>小贴心</label>
+        <div class="hint">每存一笔都会给你一个小小的「+金额」提示。计划目标金额留空时也能用，照样只记明细就好。</div>
+      </div>
+    </div>
+    <div class="dlgFoot">
+      <button class="cancelBtn" id="toolsClose">知道了</button>
+      <button class="saveBtn" id="toolsOk">好</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast">已保存</div>
+
+<script>
+(function(){
+  const $ = (sel)=>document.querySelector(sel);
+  const $$ = (sel)=>Array.from(document.querySelectorAll(sel));
+  const fmtMoney = (n)=>{
+    const x = Number(n||0);
+    return "¥" + x.toLocaleString("zh-CN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  };
+  const todayStr = ()=>{
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,"0");
+    const day = String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  };
+  const uid = ()=>Math.random().toString(36).slice(2,10) + Math.random().toString(36).slice(2,6);
+
+  const storeKey = "savings_pigbook_v1";
+  function loadDB(){
+    try{
+      const raw = localStorage.getItem(storeKey);
+      if(!raw) return {plans:[], records:[]};
+      const db = JSON.parse(raw);
+      db.plans ||= [];
+      db.records ||= [];
+      return db;
+    }catch(e){
+      return {plans:[], records:[]};
+    }
+  }
+  function saveDB(db){
+    localStorage.setItem(storeKey, JSON.stringify(db));
+  }
+  let db = loadDB();
+
+  // State
+  let currentPlanId = null;
+  let editingPlanId = null;
+  let editingRecordId = null;
+
+  // Toast
+  let toastTimer = null;
+  function toast(msg){
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>el.classList.remove("show"), 1200);
+  }
+
+  // Compute totals
+  function sumPlan(planId){
+    return db.records
+      .filter(r=>r.planId===planId)
+      .reduce((a,b)=>a + Number(b.amount||0), 0);
+  }
+
+  // Views
+  function showHome(){
+    $("#hdrHome").style.display = "";
+    $("#hdrDetail").style.display = "none";
+    $("#homeView").style.display = "";
+    $("#detailView").style.display = "none";
+    $("#fabHome").style.display = "flex";
+    $("#fabDetail").style.display = "none";
+    currentPlanId = null;
+    renderHome();
+  }
+  function showDetail(planId){
+    currentPlanId = planId;
+    $("#hdrHome").style.display = "none";
+    $("#hdrDetail").style.display = "";
+    $("#homeView").style.display = "none";
+    $("#detailView").style.display = "";
+    $("#fabHome").style.display = "none";
+    $("#fabDetail").style.display = "flex";
+    renderDetail();
+  }
+
+  // Render home
+  function renderHome(){
+    const list = $("#planList");
+    list.innerHTML = "";
+    const plans = [...db.plans].sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+    $("#emptyHome").style.display = plans.length? "none":"block";
+
+    plans.forEach(p=>{
+      const total = sumPlan(p.id);
+      const target = (p.targetAmount===null || p.targetAmount===undefined || p.targetAmount==="") ? null : Number(p.targetAmount);
+      const pct = target ? Math.max(0, Math.min(100, (total/target)*100)) : null;
+      const remain = target ? Math.max(0, target-total) : null;
+
+      const dateText = (p.startDate || p.endDate) ? `${p.startDate||"—"}～${p.endDate||"—"}` : "日期可留空";
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="planHead">
+          <div class="planLeft">
+            <div class="planIcon">${p.icon||"🐷"}</div>
+            <div style="min-width:0;">
+              <div class="planName">${escapeHtml(p.name||"未命名计划")}</div>
+              <div class="planDate">${dateText}</div>
+            </div>
+          </div>
+          <button class="moreBtn" title="编辑计划">⋯</button>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="k">已存</div>
+            <div class="v">${fmtMoney(total)}</div>
+          </div>
+          <div class="metric">
+            <div class="k">目标</div>
+            <div class="v">${target? fmtMoney(target) : "—"}</div>
+          </div>
+          <div class="metric">
+            <div class="k">剩余</div>
+            <div class="v">${target? fmtMoney(remain) : "—"}</div>
+          </div>
+        </div>
+
+        <div class="barWrap">
+          <div class="barRow">
+            <div class="barLabel">${target? "进度" : "存钱温度条"}</div>
+            <div class="barPct">${target? (pct.toFixed(2)+"%") : "继续攒小金库"}</div>
+          </div>
+          <div class="bar"><i style="width:${target? pct.toFixed(2): calcDecorWidth(total)}%"></i></div>
+          <div class="tapHint">👉 点卡片进入明细</div>
+        </div>
+      `;
+
+      // Card click to detail
+      card.addEventListener("click", (e)=>{
+        // prevent "more" button bubble
+        if(e.target && e.target.classList.contains("moreBtn")) return;
+        showDetail(p.id);
+      });
+
+      // more button
+      card.querySelector(".moreBtn").addEventListener("click", (e)=>{
+        e.stopPropagation();
+        openPlanDialog(p.id);
+      });
+
+      list.appendChild(card);
+    });
+  }
+
+  function calcDecorWidth(total){
+    // A gentle "temperature bar" that feels alive without target.
+    const t = Number(total||0);
+    if(t<=0) return 18;
+    const w = 18 + Math.min(78, Math.log10(t+10)*26);
+    return Math.max(18, Math.min(96, w));
+  }
+
+  // Render detail
+  function renderDetail(){
+    const plan = db.plans.find(p=>p.id===currentPlanId);
+    if(!plan){ showHome(); return; }
+
+    $("#detailLogo").textContent = plan.icon || "🐷";
+    $("#detailName").textContent = plan.name || "计划";
+    $("#detailSub").textContent = plan.targetAmount ? "有目标也自由" : "只记明细也很好";
+
+    const total = sumPlan(plan.id);
+    const target = (plan.targetAmount===null || plan.targetAmount===undefined || plan.targetAmount==="") ? null : Number(plan.targetAmount);
+    const pct = target ? Math.max(0, Math.min(100, (total/target)*100)) : null;
+    const remain = target ? Math.max(0, target-total) : null;
+    const dateText = (plan.startDate || plan.endDate) ? `${plan.startDate||"—"}～${plan.endDate||"—"}` : "日期可留空";
+
+    const card = $("#detailCard");
+    card.innerHTML = `
+      <div class="planHead">
+        <div class="planLeft">
+          <div class="planIcon">${plan.icon||"🐷"}</div>
+          <div style="min-width:0;">
+            <div class="planName">${escapeHtml(plan.name||"未命名计划")}</div>
+            <div class="planDate">${dateText}</div>
+          </div>
+        </div>
+        <span class="pill">🧸 极简存款</span>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">累计已存</div>
+          <div class="v">${fmtMoney(total)}</div>
+        </div>
+        <div class="metric">
+          <div class="k">目标</div>
+          <div class="v">${target? fmtMoney(target) : "—"}</div>
+        </div>
+        <div class="metric">
+          <div class="k">剩余</div>
+          <div class="v">${target? fmtMoney(remain) : "—"}</div>
+        </div>
+      </div>
+
+      <div class="barWrap">
+        <div class="barRow">
+          <div class="barLabel">${target? "进度" : "存钱温度条"}</div>
+          <div class="barPct">${target? (pct.toFixed(2)+"%") : "慢慢来也很棒"}</div>
+        </div>
+        <div class="bar"><i style="width:${target? pct.toFixed(2): calcDecorWidth(total)}%"></i></div>
+      </div>
+    `;
+
+    // Records
+    const list = $("#recordList");
+    list.innerHTML = "";
+    const recs = db.records
+      .filter(r=>r.planId===plan.id)
+      .sort((a,b)=> (b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0));
+
+    $("#emptyRecords").style.display = recs.length? "none":"block";
+
+    recs.forEach(r=>{
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `
+        <div class="rowLeft">
+          <div class="money">${fmtMoney(r.amount)}</div>
+          <div class="meta">
+            <span class="dateTag">📅 ${r.date || ""}</span>
+            <span class="note" title="${escapeHtmlAttr(r.note||"")}">${escapeHtml(r.note||"") || "（无备注）"}</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="miniBtn" title="编辑">✏️</button>
+          <button class="miniBtn" title="删除">🗑️</button>
+        </div>
+      `;
+      const [btnEdit, btnDel] = row.querySelectorAll(".miniBtn");
+      btnEdit.addEventListener("click", ()=>openRecordDialog(r.id));
+      btnDel.addEventListener("click", ()=>{
+        if(confirm("要删除这条记录吗？")){
+          db.records = db.records.filter(x=>x.id!==r.id);
+          saveDB(db);
+          toast("已删除");
+          renderDetail();
+        }
+      });
+
+      list.appendChild(row);
+    });
+  }
+
+  // Dialog helpers
+  function openPlanDialog(planId=null){
+    editingPlanId = planId;
+    const dlg = $("#dlgPlan");
+    const isEdit = !!planId;
+    $("#dlgPlanTitle").textContent = isEdit ? "编辑计划" : "新建计划";
+    $("#planDangerZone").style.display = isEdit ? "" : "none";
+
+    const plan = isEdit ? db.plans.find(p=>p.id===planId) : null;
+    $("#planName").value = plan?.name || "";
+    $("#planTarget").value = (plan?.targetAmount===null || plan?.targetAmount===undefined) ? "" : String(plan.targetAmount || "");
+    $("#planStart").value = plan?.startDate || "";
+    $("#planEnd").value = plan?.endDate || "";
+    $("#planIcon").value = plan?.icon || "🐷";
+
+    dlg.showModal();
+  }
+  function closePlanDialog(){ $("#dlgPlan").close(); }
+
+  function openRecordDialog(recordId=null){
+    editingRecordId = recordId;
+    const dlg = $("#dlgRecord");
+    const isEdit = !!recordId;
+    $("#dlgRecordTitle").textContent = isEdit ? "编辑记录" : "记一笔";
+    $("#recDangerZone").style.display = isEdit ? "" : "none";
+
+    const rec = isEdit ? db.records.find(r=>r.id===recordId) : null;
+    $("#recAmount").value = rec ? String(rec.amount) : "";
+    $("#recDate").value = rec?.date || todayStr();
+    $("#recNote").value = rec?.note || "";
+
+    dlg.showModal();
+    setTimeout(()=>$("#recAmount").focus(), 50);
+  }
+  function closeRecordDialog(){ $("#dlgRecord").close(); }
+
+  // Escape
+  function escapeHtml(str){
+    return String(str||"").replace(/[&<>"']/g, s=>({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[s]));
+  }
+  function escapeHtmlAttr(str){
+    return String(str||"").replace(/["']/g, s=>({'"':"&quot;","'":"&#39;"}[s]));
+  }
+
+  // Buttons
+  $("#btnAddPlan").addEventListener("click", ()=>openPlanDialog());
+  $("#btnBack").addEventListener("click", ()=>showHome());
+  $("#btnAddRecord").addEventListener("click", ()=>{
+    if(!currentPlanId) return;
+    openRecordDialog();
+  });
+
+  // Save plan
+  $("#planSave").addEventListener("click", ()=>{
+    const name = $("#planName").value.trim();
+    if(!name){ toast("计划名要写一下"); $("#planName").focus(); return; }
+    const targetRaw = $("#planTarget").value.trim();
+    const target = targetRaw==="" ? null : Number(targetRaw);
+    if(targetRaw!=="" && (!isFinite(target) || target<0)){ toast("目标金额写个数字"); $("#planTarget").focus(); return; }
+
+    const start = $("#planStart").value || null;
+    const end = $("#planEnd").value || null;
+    const icon = $("#planIcon").value || "🐷";
+
+    if(editingPlanId){
+      const p = db.plans.find(x=>x.id===editingPlanId);
+      if(!p){ closePlanDialog(); return; }
+      p.name = name;
+      p.targetAmount = target;
+      p.startDate = start;
+      p.endDate = end;
+      p.icon = icon;
+      saveDB(db);
+      toast("已保存");
+      closePlanDialog();
+      if(currentPlanId===p.id) renderDetail(); else renderHome();
+    }else{
+      const p = {
+        id: uid(),
+        name,
+        targetAmount: target,
+        startDate: start,
+        endDate: end,
+        icon,
+        createdAt: Date.now()
+      };
+      db.plans.push(p);
+      saveDB(db);
+      toast("已创建");
+      closePlanDialog();
+      renderHome();
+    }
+  });
+
+  // Delete plan
+  $("#btnDeletePlan").addEventListener("click", ()=>{
+    if(!editingPlanId) return;
+    if(confirm("删除计划会同时删除该计划的全部明细。确定删除吗？")){
+      db.plans = db.plans.filter(p=>p.id!==editingPlanId);
+      db.records = db.records.filter(r=>r.planId!==editingPlanId);
+      saveDB(db);
+      toast("已删除计划");
+      closePlanDialog();
+      showHome();
+    }
+  });
+
+  // Save record
+  $("#recSave").addEventListener("click", ()=>{
+    const amountRaw = $("#recAmount").value.trim();
+    const amount = Number(amountRaw);
+    if(amountRaw==="" || !isFinite(amount) || amount<=0){
+      toast("金额要写正数");
+      $("#recAmount").focus();
+      return;
+    }
+    const date = $("#recDate").value || todayStr();
+    const note = $("#recNote").value.trim();
+
+    if(editingRecordId){
+      const r = db.records.find(x=>x.id===editingRecordId);
+      if(!r){ closeRecordDialog(); return; }
+      r.amount = amount;
+      r.date = date;
+      r.note = note;
+      saveDB(db);
+      toast("已保存");
+      closeRecordDialog();
+      renderDetail();
+    }else{
+      db.records.push({
+        id: uid(),
+        planId: currentPlanId,
+        amount,
+        date,
+        note,
+        createdAt: Date.now()
+      });
+      saveDB(db);
+      toast("＋" + fmtMoney(amount).replace("¥","¥"));
+      closeRecordDialog();
+      renderDetail();
+    }
+  });
+
+  // Delete record
+  $("#btnDeleteRecord").addEventListener("click", ()=>{
+    if(!editingRecordId) return;
+    if(confirm("要删除这条记录吗？")){
+      db.records = db.records.filter(r=>r.id!==editingRecordId);
+      saveDB(db);
+      toast("已删除");
+      closeRecordDialog();
+      renderDetail();
+    }
+  });
+
+  // Cancel/close
+  $("#planCancel").addEventListener("click", closePlanDialog);
+  $("#dlgPlanClose").addEventListener("click", closePlanDialog);
+  $("#recCancel").addEventListener("click", closeRecordDialog);
+  $("#dlgRecordClose").addEventListener("click", closeRecordDialog);
+
+  // Detail more
+  $("#btnDetailMore").addEventListener("click", ()=>{
+    if(!currentPlanId) return;
+    openPlanDialog(currentPlanId);
+  });
+
+  // Tools dialog
+  const toolsDlg = $("#dlgTools");
+  $("#btnSettings").addEventListener("click", ()=>toolsDlg.showModal());
+  $("#dlgToolsClose").addEventListener("click", ()=>toolsDlg.close());
+  $("#toolsClose").addEventListener("click", ()=>toolsDlg.close());
+  $("#toolsOk").addEventListener("click", ()=>toolsDlg.close());
+
+  // Demo data
+  $("#btnDemo").addEventListener("click", ()=>{
+    if(db.plans.length>0 && !confirm("导入示例会追加数据。继续吗？")) return;
+    const p1 = {id: uid(), name:"2025存钱计划", targetAmount:60000, startDate:"2025-02-05", endDate:"2026-01-20", icon:"🐷", createdAt: Date.now()-5000};
+    const p2 = {id: uid(), name:"旅行基金", targetAmount:null, startDate:null, endDate:null, icon:"🌙", createdAt: Date.now()-4000};
+    db.plans.push(p1,p2);
+    db.records.push(
+      {id: uid(), planId:p1.id, amount:30000, date:"2025-09-16", note:"第一笔大存款", createdAt: Date.now()-3000},
+      {id: uid(), planId:p1.id, amount:10000, date:"2025-09-16", note:"继续加油", createdAt: Date.now()-2000},
+      {id: uid(), planId:p1.id, amount:4700, date:"2025-09-20", note:"小小补一笔", createdAt: Date.now()-1500},
+      {id: uid(), planId:p1.id, amount:5800, date:"2025-12-20", note:"发工资存钱", createdAt: Date.now()-800},
+      {id: uid(), planId:p2.id, amount:200, date: todayStr(), note:"给未来的自己", createdAt: Date.now()-400}
+    );
+    saveDB(db);
+    toast("示例已导入");
+    renderHome();
+  });
+
+  // Export / copy / import / clear
+  function exportJSON(){
+    // Clean export
+    const pack = {version: 1, exportedAt: new Date().toISOString(), data: db};
+    return JSON.stringify(pack, null, 2);
+  }
+  $("#btnExport").addEventListener("click", ()=>{
+    const blob = new Blob([exportJSON()], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "小猪存钱本-备份.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    toast("已导出备份");
+  });
+  $("#btnCopy").addEventListener("click", async ()=>{
+    try{
+      await navigator.clipboard.writeText(exportJSON());
+      toast("备份已复制");
+    }catch(e){
+      toast("复制失败，先用导出备份");
+    }
+  });
+  $("#btnImport").addEventListener("click", ()=>{
+    const raw = prompt("把备份 JSON 粘贴到这里：");
+    if(!raw) return;
+    try{
+      const pack = JSON.parse(raw);
+      const data = pack.data || pack;
+      if(!data.plans || !data.records) throw new Error("bad");
+      db = {plans: data.plans, records: data.records};
+      saveDB(db);
+      toast("已导入");
+      toolsDlg.close();
+      showHome();
+    }catch(e){
+      toast("导入失败：格式不对");
+    }
+  });
+  $("#btnClear").addEventListener("click", ()=>{
+    if(confirm("确定清空全部数据吗？清空后无法恢复（除非你有备份）。")){
+      db = {plans:[], records:[]};
+      saveDB(db);
+      toast("已清空");
+      toolsDlg.close();
+      showHome();
+    }
+  });
+
+
+  // 🍓 Floating berries (full screen, faster, smaller)
+  const floatLayer = document.getElementById("floatLayer");
+  function spawnBerry(){
+    if(!floatLayer) return;
+    const el = document.createElement("div");
+    el.className = "berry";
+    el.textContent = "🍓";
+
+    const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+    const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+
+    // full width distribution
+    const left = Math.random() * (vw - 16);
+
+    // Slight horizontal drift; rise full screen
+    const drift = (Math.random() * 160 - 80);       // -80..80 px
+    const dur = (Math.random() * 2.0 + 4.4);        // 4.4..6.4 s (a bit slower)
+    const s = (Math.random() * 0.35 + 0.70);        // 0.70..1.05
+    const o = (Math.random() * 0.22 + 0.38);        // 0.38..0.60
+    const r0 = (Math.random() * 18 - 9);            // -9..9 deg
+    const r1 = (Math.random() * 90 - 45);           // -45..45 deg
+
+    el.style.left = left + "px";
+    el.style.setProperty("--x", drift + "px");
+    el.style.setProperty("--dur", dur + "s");
+    el.style.setProperty("--s", s);
+    el.style.setProperty("--o", o);
+    el.style.setProperty("--r0", r0 + "deg");
+    el.style.setProperty("--r1", r1 + "deg");
+    el.style.setProperty("--vh", vh + "px");
+
+    floatLayer.appendChild(el);
+    el.addEventListener("animationend", ()=> el.remove(), {once:true});
+  }
+
+  let berryTimer = null;
+  function startBerries(){
+    if(!floatLayer) return;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduced) return;
+    if(berryTimer) return;
+
+    // initial fill
+    for(let i=0;i<10;i++) setTimeout(spawnBerry, 150*i);
+
+    berryTimer = setInterval(()=>{
+      // 0~2 berries per tick (a bit sparser)
+      const roll = Math.random();
+      const n = (roll < 0.35) ? 0 : (roll < 0.78 ? 1 : 2);
+      for(let i=0;i<n;i++) spawnBerry();
+    }, 720);
+  }
+  startBerries();
+
+// Init
+  // If first time, show empty with gentle hint
+  if(db.plans.length===0){
+    renderHome();
+  }else{
+    renderHome();
+  }
+
+})();
+</script>
+</body>
+</html>
